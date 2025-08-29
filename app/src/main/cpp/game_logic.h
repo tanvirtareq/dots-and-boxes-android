@@ -28,13 +28,13 @@ Java_com_example_dotsandboxes_GameLogic_getCurrentPlayer(JNIEnv* env, jobject th
     return currentPlayer;
 }
 
-extern "C" JNIEXPORT jboolean JNICALL
+extern "C" JNIEXPORT jint JNICALL
 Java_com_example_dotsandboxes_GameLogic_drawLine(JNIEnv* env, jobject thiz,
                                                  jint row, jint col, jboolean horizontal) {
     bool scored = false;
 
     if (horizontal) {
-        if (hLines[row][col]) return JNI_FALSE; // already drawn
+        if (hLines[row][col]) return 0; // already drawn
         hLines[row][col] = true;
 
         // Check boxes above/below
@@ -53,7 +53,7 @@ Java_com_example_dotsandboxes_GameLogic_drawLine(JNIEnv* env, jobject thiz,
             scored = true;
         }
     } else {
-        if (vLines[row][col]) return JNI_FALSE; // already drawn
+        if (vLines[row][col]) return 0; // already drawn
         vLines[row][col] = true;
 
         // Check boxes left/right
@@ -77,7 +77,7 @@ Java_com_example_dotsandboxes_GameLogic_drawLine(JNIEnv* env, jobject thiz,
         currentPlayer = (currentPlayer == 1 ? 2 : 1);
     }
 
-    return JNI_TRUE;
+    return currentPlayer;
 }
 
 extern "C" JNIEXPORT jint JNICALL

@@ -10,6 +10,16 @@ import android.view.View
 
 class GameView(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
 
+    interface OnTurnChangedListener {
+        fun onTurnChanged(player: Int)
+    }
+
+    private var listener: OnTurnChangedListener? = null
+
+    fun setOnTurnChangedListener(listener: OnTurnChangedListener) {
+        this.listener = listener
+    }
+
     private val logic = GameLogic()
     private val gridSize = 5
     private var spacing = 0f
@@ -89,15 +99,18 @@ class GameView(context: Context, attrs: AttributeSet? = null) : View(context, at
 
                 val minDist = minOf(distTop, distBottom, distLeft, distRight)
 
-                val placed = when (minDist) {
+                val newPlayer = when (minDist) {
                     distTop -> logic.drawLine(row, col, true)
                     distBottom -> logic.drawLine(row + 1, col, true)
                     distLeft -> logic.drawLine(row, col, false)
                     distRight -> logic.drawLine(row, col + 1, false)
-                    else -> false
+                    else -> 0
                 }
 
-                if (placed) invalidate()
+                if (newPlayer != 0) {
+                    invalidate()
+                    listener?.onTurnChanged(newPlayer)
+                }
             }
         }
         return true
