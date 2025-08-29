@@ -7,7 +7,6 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Set our custom GameView as the content view
-        setContentView(GameView(this))
+        setContentView(R.layout.activity_main)
     }
 }
