@@ -12,6 +12,7 @@ class GameView(context: Context, attrs: AttributeSet? = null) : View(context, at
 
     interface OnTurnChangedListener {
         fun onTurnChanged(player: Int)
+        fun onGameOver(scores: IntArray)
     }
 
     private var listener: OnTurnChangedListener? = null
@@ -109,7 +110,11 @@ class GameView(context: Context, attrs: AttributeSet? = null) : View(context, at
 
                 if (newPlayer != 0) {
                     invalidate()
-                    listener?.onTurnChanged(newPlayer)
+                    if (logic.isGameOver()) {
+                        listener?.onGameOver(logic.getScores())
+                    } else {
+                        listener?.onTurnChanged(newPlayer)
+                    }
                 }
             }
         }

@@ -11,4 +11,6 @@ class GameLogic {
     external fun getBoxOwner(row: Int, col: Int): Int
     external fun getHorizontalLine(row: Int, col: Int): Boolean
     external fun getVerticalLine(row: Int, col: Int): Boolean
+    external fun isGameOver(): Boolean
+    external fun getScores(): IntArray
 }

@@ -98,5 +98,36 @@ Java_com_example_dotsandboxes_GameLogic_getVerticalLine(JNIEnv* env, jobject thi
     return vLines[row][col];
 }
 
+extern "C" JNIEXPORT jboolean JNICALL
+Java_com_example_dotsandboxes_GameLogic_isGameOver(JNIEnv* env, jobject thiz) {
+    for (int i = 0; i < gridSize - 1; ++i) {
+        for (int j = 0; j < gridSize - 1; ++j) {
+            if (boxes[i][j] == 0) {
+                return JNI_FALSE;
+            }
+        }
+    }
+    return JNI_TRUE;
+}
+
+extern "C" JNIEXPORT jintArray JNICALL
+Java_com_example_dotsandboxes_GameLogic_getScores(JNIEnv* env, jobject thiz) {
+    jintArray scores = env->NewIntArray(2);
+    jint* scores_ptr = env->GetIntArrayElements(scores, nullptr);
+    scores_ptr[0] = 0;
+    scores_ptr[1] = 0;
+    for (int i = 0; i < gridSize - 1; ++i) {
+        for (int j = 0; j < gridSize - 1; ++j) {
+            if (boxes[i][j] == 1) {
+                scores_ptr[0]++;
+            } else if (boxes[i][j] == 2) {
+                scores_ptr[1]++;
+            }
+        }
+    }
+    env->ReleaseIntArrayElements(scores, scores_ptr, 0);
+    return scores;
+}
+
 
 #endif //DOTS_AND_BOXES_GAME_LOGIC_H

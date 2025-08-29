@@ -20,4 +20,15 @@ class MainActivity : AppCompatActivity(), GameView.OnTurnChangedListener {
     override fun onTurnChanged(player: Int) {
         turnIndicator.text = "Player $player Turn"
     }
+
+    override fun onGameOver(scores: IntArray) {
+        val winner = if (scores[0] > scores[1]) {
+            "Player 1 Wins!"
+        } else if (scores[1] > scores[0]) {
+            "Player 2 Wins!"
+        } else {
+            "It's a Draw!"
+        }
+        turnIndicator.text = winner
+    }
 }
