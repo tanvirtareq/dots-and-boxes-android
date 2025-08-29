@@ -4,6 +4,8 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.os.Handler
+import android.os.Looper
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
@@ -29,6 +31,8 @@ class GameView(context: Context, attrs: AttributeSet? = null) : View(context, at
     private val paintLine = Paint().apply { color = Color.BLUE; strokeWidth = 10f }
     private val paintBox1 = Paint().apply { color = Color.argb(100, 255, 0, 0) }
     private val paintBox2 = Paint().apply { color = Color.argb(100, 0, 0, 255) }
+
+    private val handler = Handler(Looper.getMainLooper())
 
     init {
         logic.initGame(gridSize)
@@ -90,18 +94,23 @@ class GameView(context: Context, attrs: AttributeSet? = null) : View(context, at
     }
 
     private fun makeComputerMove() {
-        val bestMove = logic.findBestMove()
-        if (bestMove.isNotEmpty()) {
-            val newPlayer = logic.drawLine(bestMove[0], bestMove[1], bestMove[2] == 1)
-            if (newPlayer != 0) {
-                invalidate()
-                if (logic.isGameOver()) {
-                    listener?.onGameOver(logic.getScores())
-                } else {
-                    listener?.onTurnChanged(newPlayer)
+        handler.postDelayed({
+            val bestMove = logic.findBestMove()
+            if (bestMove.isNotEmpty()) {
+                val newPlayer = logic.drawLine(bestMove[0], bestMove[1], bestMove[2] == 1)
+                if (newPlayer != 0) {
+                    invalidate()
+                    if (logic.isGameOver()) {
+                        listener?.onGameOver(logic.getScores())
+                    } else {
+                        listener?.onTurnChanged(newPlayer)
+                        if (isSinglePlayer && newPlayer == 2) {
+                            makeComputerMove()
+                        }
+                    }
                 }
             }
-        }
+        }, 1000)
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
