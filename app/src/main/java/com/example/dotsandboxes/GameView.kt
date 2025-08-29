@@ -77,6 +77,12 @@ class GameView(context: Context, attrs: AttributeSet? = null) : View(context, at
         }
     }
 
+    fun restartGame() {
+        logic.initGame(gridSize)
+        invalidate()
+        listener?.onTurnChanged(1)
+    }
+
     override fun onTouchEvent(event: MotionEvent): Boolean {
         if (event.action == MotionEvent.ACTION_DOWN) {
             val padding = 15f
