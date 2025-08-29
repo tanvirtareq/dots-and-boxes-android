@@ -46,17 +46,59 @@ class GameView(context: Context, attrs: AttributeSet? = null) : View(context, at
                 }
             }
         }
+
+        // Draw horizontal lines
+        for (i in 0 until gridSize) {
+            for (j in 0 until gridSize - 1) {
+                if (logic.getHorizontalLine(i, j)) {
+                    canvas.drawLine(padding + j * spacing, padding + i * spacing, padding + (j + 1) * spacing, padding + i * spacing, paintLine)
+                }
+            }
+        }
+
+        // Draw vertical lines
+        for (i in 0 until gridSize - 1) {
+            for (j in 0 until gridSize) {
+                if (logic.getVerticalLine(i, j)) {
+                    canvas.drawLine(padding + j * spacing, padding + i * spacing, padding + j * spacing, padding + (i + 1) * spacing, paintLine)
+                }
+            }
+        }
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
         if (event.action == MotionEvent.ACTION_DOWN) {
             val padding = 15f
-            val row = ((event.y - padding) / spacing).toInt()
-            val col = ((event.x - padding) / spacing).toInt()
+            val x = event.x - padding
+            val y = event.y - padding
 
-            // TODO: determine if closer to horizontal or vertical line
-            val placed = logic.drawLine(row, col, true) // example horizontal
-            if (placed) invalidate()
+            val gridX = x / spacing
+            val gridY = y / spacing
+
+            val col = gridX.toInt()
+            val row = gridY.toInt()
+
+            val fracX = gridX - col
+            val fracY = gridY - row
+
+            if (col < gridSize - 1 && row < gridSize - 1) {
+                val distTop = fracY
+                val distBottom = 1 - fracY
+                val distLeft = fracX
+                val distRight = 1 - fracX
+
+                val minDist = minOf(distTop, distBottom, distLeft, distRight)
+
+                val placed = when (minDist) {
+                    distTop -> logic.drawLine(row, col, true)
+                    distBottom -> logic.drawLine(row + 1, col, true)
+                    distLeft -> logic.drawLine(row, col, false)
+                    distRight -> logic.drawLine(row, col + 1, false)
+                    else -> false
+                }
+
+                if (placed) invalidate()
+            }
         }
         return true
     }

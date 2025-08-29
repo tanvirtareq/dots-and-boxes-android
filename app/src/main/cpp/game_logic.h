@@ -86,5 +86,17 @@ Java_com_example_dotsandboxes_GameLogic_getBoxOwner(JNIEnv* env, jobject thiz,
     return boxes[row][col];
 }
 
+extern "C" JNIEXPORT jboolean JNICALL
+Java_com_example_dotsandboxes_GameLogic_getHorizontalLine(JNIEnv* env, jobject thiz,
+                                                          jint row, jint col) {
+    return hLines[row][col];
+}
+
+extern "C" JNIEXPORT jboolean JNICALL
+Java_com_example_dotsandboxes_GameLogic_getVerticalLine(JNIEnv* env, jobject thiz,
+                                                        jint row, jint col) {
+    return vLines[row][col];
+}
+
 
 #endif //DOTS_AND_BOXES_GAME_LOGIC_H
