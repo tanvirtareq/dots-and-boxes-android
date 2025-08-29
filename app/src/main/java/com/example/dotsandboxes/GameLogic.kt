@@ -1,0 +1,12 @@
+package com.example.dotsandboxes
+
+class GameLogic {
+    init {
+        System.loadLibrary("game_logic") // must match CMakeLists lib name
+    }
+
+    external fun initGame(size: Int)
+    external fun getCurrentPlayer(): Int
+    external fun drawLine(row: Int, col: Int, horizontal: Boolean): Boolean
+    external fun getBoxOwner(row: Int, col: Int): Int
+}
