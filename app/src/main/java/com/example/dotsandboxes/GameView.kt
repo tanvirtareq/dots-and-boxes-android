@@ -25,12 +25,13 @@ class GameView(context: Context, attrs: AttributeSet? = null) : View(context, at
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        spacing = (width.coerceAtMost(height) / gridSize.toFloat())
+        val padding = 15f
+        spacing = ((width.coerceAtMost(height) - 2 * padding) / (gridSize - 1).toFloat())
 
         // Draw dots
         for (i in 0 until gridSize) {
             for (j in 0 until gridSize) {
-                canvas.drawCircle(j * spacing, i * spacing, 15f, paintDot)
+                canvas.drawCircle(padding + j * spacing, padding + i * spacing, 15f, paintDot)
             }
         }
 
@@ -39,9 +40,9 @@ class GameView(context: Context, attrs: AttributeSet? = null) : View(context, at
             for (j in 0 until gridSize - 1) {
                 val owner = logic.getBoxOwner(i, j)
                 if (owner == 1) {
-                    canvas.drawRect(j * spacing, i * spacing, (j + 1) * spacing, (i + 1) * spacing, paintBox1)
+                    canvas.drawRect(padding + j * spacing, padding + i * spacing, padding + (j + 1) * spacing, padding + (i + 1) * spacing, paintBox1)
                 } else if (owner == 2) {
-                    canvas.drawRect(j * spacing, i * spacing, (j + 1) * spacing, (i + 1) * spacing, paintBox2)
+                    canvas.drawRect(padding + j * spacing, padding + i * spacing, padding + (j + 1) * spacing, padding + (i + 1) * spacing, paintBox2)
                 }
             }
         }
@@ -49,8 +50,9 @@ class GameView(context: Context, attrs: AttributeSet? = null) : View(context, at
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
         if (event.action == MotionEvent.ACTION_DOWN) {
-            val row = (event.y / spacing).toInt()
-            val col = (event.x / spacing).toInt()
+            val padding = 15f
+            val row = ((event.y - padding) / spacing).toInt()
+            val col = ((event.x - padding) / spacing).toInt()
 
             // TODO: determine if closer to horizontal or vertical line
             val placed = logic.drawLine(row, col, true) // example horizontal
