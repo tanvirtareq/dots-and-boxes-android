@@ -77,14 +77,39 @@ class GameView(context: Context, attrs: AttributeSet? = null) : View(context, at
         }
     }
 
+    private var isSinglePlayer = false
+
+    fun setSinglePlayer(isSinglePlayer: Boolean) {
+        this.isSinglePlayer = isSinglePlayer
+    }
+
     fun restartGame() {
         logic.initGame(gridSize)
         invalidate()
         listener?.onTurnChanged(1)
     }
 
+    private fun makeComputerMove() {
+        val bestMove = logic.findBestMove()
+        if (bestMove.isNotEmpty()) {
+            val newPlayer = logic.drawLine(bestMove[0], bestMove[1], bestMove[2] == 1)
+            if (newPlayer != 0) {
+                invalidate()
+                if (logic.isGameOver()) {
+                    listener?.onGameOver(logic.getScores())
+                } else {
+                    listener?.onTurnChanged(newPlayer)
+                }
+            }
+        }
+    }
+
     override fun onTouchEvent(event: MotionEvent): Boolean {
         if (event.action == MotionEvent.ACTION_DOWN) {
+            if (isSinglePlayer && logic.getCurrentPlayer() == 2) {
+                return true // Not human's turn
+            }
+
             val padding = 15f
             val x = event.x - padding
             val y = event.y - padding
@@ -120,6 +145,9 @@ class GameView(context: Context, attrs: AttributeSet? = null) : View(context, at
                         listener?.onGameOver(logic.getScores())
                     } else {
                         listener?.onTurnChanged(newPlayer)
+                        if (isSinglePlayer && newPlayer == 2) {
+                            makeComputerMove()
+                        }
                     }
                 }
             }

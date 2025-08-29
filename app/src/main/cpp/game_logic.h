@@ -7,6 +7,7 @@
 
 #include <jni.h>
 #include <vector>
+#include <random>
 
 static int gridSize = 0;
 static std::vector<std::vector<bool>> hLines;
@@ -129,5 +130,83 @@ Java_com_example_dotsandboxes_GameLogic_getScores(JNIEnv* env, jobject thiz) {
     return scores;
 }
 
+int countSides(int r, int c) {
+    int sides = 0;
+    if (hLines[r][c]) sides++;
+    if (hLines[r + 1][c]) sides++;
+    if (vLines[r][c]) sides++;
+    if (vLines[r][c + 1]) sides++;
+    return sides;
+}
+
+extern "C" JNIEXPORT jintArray JNICALL
+Java_com_example_dotsandboxes_GameLogic_findBestMove(JNIEnv *env, jobject thiz) {
+    std::vector<std::vector<int>> good_moves;
+    std::vector<std::vector<int>> safe_moves;
+    std::vector<std::vector<int>> sacrifice_moves;
+
+    // Horizontal lines
+    for (int i = 0; i < gridSize; ++i) {
+        for (int j = 0; j < gridSize - 1; ++j) {
+            if (!hLines[i][j]) {
+                bool completes_box = false;
+                if (i > 0 && countSides(i - 1, j) == 3) completes_box = true;
+                if (i < gridSize - 1 && countSides(i, j) == 3) completes_box = true;
+
+                if (completes_box) {
+                    good_moves.push_back({i, j, 1});
+                } else {
+                    bool is_safe = true;
+                    if (i > 0 && countSides(i - 1, j) == 2) is_safe = false;
+                    if (i < gridSize - 1 && countSides(i, j) == 2) is_safe = false;
+                    if (is_safe) {
+                        safe_moves.push_back({i, j, 1});
+                    } else {
+                        sacrifice_moves.push_back({i, j, 1});
+                    }
+                }
+            }
+        }
+    }
+
+    // Vertical lines
+    for (int i = 0; i < gridSize - 1; ++i) {
+        for (int j = 0; j < gridSize; ++j) {
+            if (!vLines[i][j]) {
+                bool completes_box = false;
+                if (j > 0 && countSides(i, j - 1) == 3) completes_box = true;
+                if (j < gridSize - 1 && countSides(i, j) == 3) completes_box = true;
+
+                if (completes_box) {
+                    good_moves.push_back({i, j, 0});
+                } else {
+                    bool is_safe = true;
+                    if (j > 0 && countSides(i, j - 1) == 2) is_safe = false;
+                    if (j < gridSize - 1 && countSides(i, j) == 2) is_safe = false;
+                    if (is_safe) {
+                        safe_moves.push_back({i, j, 0});
+                    } else {
+                        sacrifice_moves.push_back({i, j, 0});
+                    }
+                }
+            }
+        }
+    }
+
+    std::vector<int> best_move;
+    if (!good_moves.empty()) {
+        best_move = good_moves[rand() % good_moves.size()];
+    } else if (!safe_moves.empty()) {
+        best_move = safe_moves[rand() % safe_moves.size()];
+    } else if (!sacrifice_moves.empty()) {
+        best_move = sacrifice_moves[rand() % sacrifice_moves.size()];
+    }
+
+    jintArray result = env->NewIntArray(3);
+    if (!best_move.empty()) {
+        env->SetIntArrayRegion(result, 0, 3, best_move.data());
+    }
+    return result;
+}
 
 #endif //DOTS_AND_BOXES_GAME_LOGIC_H

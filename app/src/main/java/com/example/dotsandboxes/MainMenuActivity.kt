@@ -13,6 +13,14 @@ class MainMenuActivity : AppCompatActivity() {
         val twoPlayerButton = findViewById<Button>(R.id.two_player_button)
         twoPlayerButton.setOnClickListener {
             val intent = Intent(this, MainActivity::class.java)
+            intent.putExtra("isSinglePlayer", false)
+            startActivity(intent)
+        }
+
+        val onePlayerButton = findViewById<Button>(R.id.one_player_button)
+        onePlayerButton.setOnClickListener {
+            val intent = Intent(this, MainActivity::class.java)
+            intent.putExtra("isSinglePlayer", true)
             startActivity(intent)
         }
     }

@@ -13,4 +13,5 @@ class GameLogic {
     external fun getVerticalLine(row: Int, col: Int): Boolean
     external fun isGameOver(): Boolean
     external fun getScores(): IntArray
+    external fun findBestMove(): IntArray
 }

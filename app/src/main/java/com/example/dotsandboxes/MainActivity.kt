@@ -17,6 +17,9 @@ class MainActivity : AppCompatActivity(), GameView.OnTurnChangedListener {
         turnIndicator = findViewById<TextView>(R.id.turn_indicator)
         val restartButton = findViewById<Button>(R.id.restart_button)
 
+        val isSinglePlayer = intent.getBooleanExtra("isSinglePlayer", false)
+        gameView.setSinglePlayer(isSinglePlayer)
+
         gameView.setOnTurnChangedListener(this)
         restartButton.setOnClickListener {
             gameView.restartGame()
